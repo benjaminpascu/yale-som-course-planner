@@ -117,7 +117,7 @@
  },
  "202603:10066": {
   "text": "(Required of second-year M.Arch. I students.) The act of building is one of the world’s most powerful drivers of environmental processes, emissions and resource flows –from the extraction and processing of building materials, to the energy consumed over its lifetime and its generation of waste for eventual degradation. This has always been part of a changing, interconnected and larger ecological system. The seminar examines how the design of buildings in the 21st century are linked to ecological health, indoor environmental health and carbon life cycles. Across all three areas, students will examine key ecological theory and principles, bioclimatic design across various climate contexts and thermal comfort standards; followed by an introduction to fundamental scientific principles governing the design and control of thermal, luminous, and acoustic environments of buildings. Material properties are explored in detail, and students are exposed to the various technologies for producing and controlling light, heat and moisture. The overarching premise of the course is that the understanding and creative application of key principles by the architect must respond to and address the larger issues surrounding energy, environmental health and well-being at multiple scales and across domains beyond the single building. The course is presented in a hybrid lecture and interactive lab format. Labs and the final design competition project will be carried out as group work. Labs in the first part of the semester will focus on the study and analysis of case study buildings in both real-world environments and digital energy simulation programs; while the remainder of the semester will broaden the application of environmental design principles in a group competition. The Environmental Design Competition is designed for students to both communicate their understanding of dynamic environmental conditions and develop multiscalar design strategies in response to an ever expanding array of energy and environmental performance standards and broader design goals.",
-  "checkedOn": "2026-11-14"
+  "checkedOn": "2026-12-10"
  },
  "202603:10067": {
   "text": "(Required of first-year M.Arch. I students.) An introduction to the analysis and design of building structural systems and the impact of the evolution of these systems on architectural form. Lectures and homework assignments will cover structural classifications, fundamental principles of mechanics, computational methods, and the behavior and case studies of truss, cable, arch, beams, columns, and simple framework systems. Homework, discussion sections, quizzes, and final examinations are required.",
@@ -2177,7 +2177,7 @@
  },
  "202701:23269": {
   "text": "The MHS-CI Seminar Series in Clinical Investigation, directed by Dr. Roy Herbst, aims to provide students enrolled in the Master of Health Science in Clinical Investigation (MHS-CI) track with a comprehensive understanding of critical concepts and methodologies essential for conducting cutting-edge research in clinical investigation. The course is required in both year 1 and year 2 of the MHS-CI curriculum, with sessions held in the fall and spring semesters for a total of four semesters. Each semester, the course meets once a week for 1 hour in the afternoon, totaling 15 sessions per semester. Structured as a combination of lectures and discussions, the course covers a wide range of topics, including clinical investigation methodologies, hypothesis-driven research project formulation, ethical considerations, and regulatory compliance. Preparation outside of class time will be required and consist of 1 hour per session readings from current review articles, chapters from online textbooks, and original research articles provided by the faculty. Speakers from both internally and externally, including experts from Yale and industry leaders, will give talks throughout the course. Additionally, students have the unique opportunity to participate in guided visits to institutions such as the Food and Drug Administration (FDA) and pharmaceutical companies, gaining exposure to real-world applications of clinical investigation. A key component of the course is the requirement for MHS-CI students to present their own research findings every six months. This provides students with an opportunity to showcase their scholarly achievements and receive feedback from peers and faculty members. Furthermore, the seminar series will feature presentations by both internal and external faculty members, facilitating the dissemination of ongoing research endeavors and fostering collaborative opportunities. Upon completion of the MHS-CI Seminar Series, students will gain skills as forward-thinking clinical investigators, equipped to tackle the multifaceted challenges present in modern healthcare settings. Permission of the instructor required.",
-  "checkedOn": "2026-11-12"
+  "checkedOn": "2026-12-10"
  },
  "202701:23272": {
   "text": "This comprehensive course in Biostatistics is designed to cultivate expertise in both theoretical concepts and practical applications. Throughout the year-long program, participants will develop the skills needed to employ statistical analyses for diverse data sets and research studies. These include descriptive statistics, bivariate comparisons, multivariable analyses encompassing linear and logistic regression, survival analysis, and specialized topics such as hierarchical modeling, Poisson regression, repeated measures and time series analyses, weighting and complex survey design, as well as difference-in-differences, propensity score and instrumental variables analyses. By the course's conclusion, participants will be adept at not only conducting bivariate and multivariable statistical analyses but also critiquing and interpreting statistical methods frequently used in the medical journal literature. During the spring term, students will apply statistical modeling techniques with exposure to an array of advanced topics including methods for analyzing categorical dependent variables, quasi-experimental designs, and panel/correlated data as well as risk model development and validation, psychometrics and exploratory factor analysis, and survey weighting schemes. Classes will meet for 2 hours once a week with labs covering most topics. See updated spring Assessments include regular lab applications, homework, and quizzes to assess progress and reinforce concepts. Permission of the instructor required.",
@@ -3042,5 +3042,41 @@
  "202701:26476": {
   "text": "This course examines the planning and execution of scenery in shops servicing the Broadway theater and live event industries. Topics include commercial industry overview, shop management, the bid process, design and fabrication techniques, theater installation, and planning for tours. Projects include creating a bid estimate and a commercial tech design. Class format includes lectures, guest presentations, and field trips to commercial shops in the NYC region providing both observational and networking opportunities for students.\nOpen to Non-TD&P and non-Drama students with permission of the instructor.",
   "checkedOn": "2026-12-08"
+ },
+ "202701:26497": {
+  "text": "Practical instruction in book writing for musical theater combined with close reading of historical and contemporary examples of the genre. Weekly exercises focus on issues of craft, creativity, and collaboration.\nOpen to non-Playwriting students and undergraduates with prior permission of the instructor. Limited enrollment.",
+  "checkedOn": "2026-12-10"
+ },
+ "202701:26507": {
+  "text": "",
+  "checkedOn": "2026-12-10"
+ },
+ "202701:26508": {
+  "text": "",
+  "checkedOn": "2026-12-10"
+ },
+ "202701:26509": {
+  "text": "",
+  "checkedOn": "2026-12-10"
+ },
+ "202701:26510": {
+  "text": "",
+  "checkedOn": "2026-12-10"
+ },
+ "202701:26511": {
+  "text": "",
+  "checkedOn": "2026-12-10"
+ },
+ "202701:26512": {
+  "text": "",
+  "checkedOn": "2026-12-10"
+ },
+ "202701:26513": {
+  "text": "",
+  "checkedOn": "2026-12-10"
+ },
+ "202701:26514": {
+  "text": "",
+  "checkedOn": "2026-12-10"
  }
 }
