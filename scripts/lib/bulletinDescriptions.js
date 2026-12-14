@@ -42,7 +42,7 @@ export function createBulletinLookup(cache, today) {
     lookups++
     try {
       const response = await fetch(bulletinUrl(courseNumber), {
-        headers: { 'User-Agent': 'SOMtimes course planner (somtimes.vercel.app)' },
+        headers: { 'User-Agent': 'SOMtimes course planner (somtimes.mba)' },
         signal: AbortSignal.timeout(20_000),
       })
       if (!response.ok) return cached?.text ?? ''

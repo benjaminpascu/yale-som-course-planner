@@ -63,7 +63,7 @@ async function fetchTerm(termCode) {
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       const response = await fetch(feedUrl(termCode), {
-        headers: { 'User-Agent': 'SOMtimes course planner (somtimes.vercel.app)', Accept: 'application/json' },
+        headers: { 'User-Agent': 'SOMtimes course planner (somtimes.mba)', Accept: 'application/json' },
         signal: AbortSignal.timeout(30_000),
       })
       if (!response.ok) throw new Error(`Yale's site answered ${response.status}`)

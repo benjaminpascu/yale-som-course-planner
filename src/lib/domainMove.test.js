@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
+  FORWARDS,
   NEW_ORIGIN,
-  OLD_HOST,
   buildMoveUrl,
   collectMovableData,
   handleDomainMove,
@@ -140,17 +140,44 @@ describe('handleDomainMove', () => {
     }
   }
 
-  it('on the old address, forwards to the new one with the saved data', () => {
-    const storage = fakeStorage({ [PLANS]: planStore('a', [plan('a', 'Plan A')]) })
-    const win = fakeWindow({ hostname: OLD_HOST, search: '?rank', storage })
-    expect(handleDomainMove(win)).toBe(true)
+  const OLDEST = 'yale-som-course-planner.vercel.app'
+  const MIDDLE = 'somtimes.vercel.app'
+
+  function forwardedTo(win) {
     const target = new URL(win.location.replace.mock.calls[0][0])
-    expect(target.origin + target.pathname + target.search).toBe(`${NEW_ORIGIN}/?rank`)
-    expect(readMovePayload(target.hash)).toEqual({ [PLANS]: storage.getItem(PLANS) })
+    return { url: target.origin + target.pathname + target.search, data: readMovePayload(target.hash) }
+  }
+
+  it('forwards the oldest address to the middle one, and the middle one to somtimes.mba', () => {
+    expect(FORWARDS).toEqual({ [OLDEST]: `https://${MIDDLE}`, [MIDDLE]: NEW_ORIGIN })
+    expect(NEW_ORIGIN).toBe('https://somtimes.mba')
+  })
+
+  it('on an old address, forwards to the next one with the saved data', () => {
+    const storage = fakeStorage({ [PLANS]: planStore('a', [plan('a', 'Plan A')]) })
+    const win = fakeWindow({ hostname: MIDDLE, search: '?rank', storage })
+    expect(handleDomainMove(win)).toBe(true)
+    expect(forwardedTo(win)).toEqual({ url: `${NEW_ORIGIN}/?rank`, data: { [PLANS]: storage.getItem(PLANS) } })
+  })
+
+  it('on the middle address, passes on its own latest plans, not stale ones from the oldest address', () => {
+    const latest = planStore('new', [plan('new', 'Plan A', ['2'])])
+    const storage = fakeStorage({ [PLANS]: latest, 'yale-som-course-planner-moved-in': '1' })
+    const stale = { [PLANS]: planStore('old', [plan('old', 'Deleted plan')]) }
+    const win = fakeWindow({ hostname: MIDDLE, hash: moveHash(stale), storage })
+    expect(handleDomainMove(win)).toBe(true)
+    expect(forwardedTo(win).data).toEqual({ [PLANS]: latest })
+  })
+
+  it('on the middle address, a browser that never moved in carries the oldest plans along', () => {
+    const moved = { [PLANS]: planStore('old', [plan('old', 'Plan A')]) }
+    const win = fakeWindow({ hostname: MIDDLE, hash: moveHash(moved) })
+    expect(handleDomainMove(win)).toBe(true)
+    expect(forwardedTo(win)).toEqual({ url: `${NEW_ORIGIN}/`, data: moved })
   })
 
   it('still forwards when the old browser blocks saved data', () => {
-    const win = fakeWindow({ hostname: OLD_HOST })
+    const win = fakeWindow({ hostname: MIDDLE })
     Object.defineProperty(win, 'localStorage', {
       get() {
         throw new Error('blocked')
@@ -162,14 +189,14 @@ describe('handleDomainMove', () => {
 
   it('on the new address, takes the data in and clears it from the address bar', () => {
     const data = { [PLANS]: planStore('a', [plan('a', 'Plan A')]) }
-    const win = fakeWindow({ hostname: 'somtimes.vercel.app', search: '?rank', hash: moveHash(data) })
+    const win = fakeWindow({ hostname: 'somtimes.mba', search: '?rank', hash: moveHash(data) })
     expect(handleDomainMove(win)).toBe(false)
     expect(win.history.replaceState).toHaveBeenCalledWith(null, '', '/?rank')
     expect(win.localStorage.getItem(PLANS)).toBe(data[PLANS])
   })
 
   it('does nothing on a normal visit', () => {
-    const win = fakeWindow({ hostname: 'somtimes.vercel.app' })
+    const win = fakeWindow({ hostname: 'somtimes.mba' })
     expect(handleDomainMove(win)).toBe(false)
     expect(win.history.replaceState).not.toHaveBeenCalled()
     expect(win.location.replace).not.toHaveBeenCalled()

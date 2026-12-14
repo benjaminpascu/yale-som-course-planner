@@ -105,7 +105,7 @@ async function getList(url, params, cookie = null) {
       const response = await fetch(`${url}?${query}`, {
         headers: {
           Accept: 'application/json',
-          'User-Agent': 'SOMtimes course planner (somtimes.vercel.app)',
+          'User-Agent': 'SOMtimes course planner (somtimes.mba)',
           ...(cookie ? { Cookie: cookie } : {}),
         },
         signal: AbortSignal.timeout(30_000),

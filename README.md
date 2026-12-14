@@ -1,6 +1,6 @@
 # SOMtimes
 
-Student-run web app for Yale SOM students: browse courses, build a weekly schedule, and track requirement-tag units. Live at [somtimes.vercel.app](https://somtimes.vercel.app).
+Student-run web app for Yale SOM students: browse courses, build a weekly schedule, and track requirement-tag units. Live at [somtimes.mba](https://somtimes.mba).
 
 ## For humans
 

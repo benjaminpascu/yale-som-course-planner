@@ -1,11 +1,18 @@
 /**
- * Moving from the old address to the new one (Nov 2026).
+ * Moving to a new address (Nov 2026: yale-som-course-planner.vercel.app →
+ * somtimes.vercel.app; Dec 2026: → somtimes.mba).
  *
  * Browsers keep saved data per address, so a plain redirect would strand
- * everyone's plans on the old address. Instead, the old address reads the
- * saved data and forwards to the new address with it in the #fragment (never
- * sent to any server); the new address merges it in before the app starts.
- * Each browser moves in once, so plans deleted afterwards don't come back.
+ * everyone's plans on the old address. Instead, each old address reads the
+ * saved data and forwards to the next address with it in the #fragment (never
+ * sent to any server); the next address merges it in before the app starts.
+ * Each browser moves in once per address, so plans deleted afterwards don't come back.
+ *
+ * Old addresses forward in a chain (oldest → newer → newest) rather than all
+ * straight to the newest: the oldest address may still hold a browser's stale
+ * plans from before the first move, and going through the middle address
+ * means those were either merged there already or get merged with the newer
+ * ones before moving on, so the newest address always receives the latest data.
  */
 import { COMPARE_STORAGE_KEY } from './compareStorage.js'
 import { HINTS_STORAGE_KEY } from './onboardingHints.js'
@@ -13,8 +20,13 @@ import { PLAN_STORAGE_KEY, nextCopyName } from './planStorage.js'
 import { REQUIREMENT_SETTINGS_KEY } from './requirementSettings.js'
 import { REQUIREMENT_TARGETS_KEY } from './requirementTargets.js'
 
-export const OLD_HOST = 'yale-som-course-planner.vercel.app'
-export const NEW_ORIGIN = 'https://somtimes.vercel.app'
+export const NEW_ORIGIN = 'https://somtimes.mba'
+
+/** Old address → where it forwards to. Keep while old links are around. */
+export const FORWARDS = {
+  'yale-som-course-planner.vercel.app': 'https://somtimes.vercel.app',
+  'somtimes.vercel.app': NEW_ORIGIN,
+}
 
 const HASH_PREFIX = '#move='
 const PAYLOAD_VERSION = 1
@@ -57,9 +69,9 @@ export function collectMovableData(storage) {
   return data
 }
 
-/** New-address URL with the same path and query (e.g. ?rank), carrying the data. */
-export function buildMoveUrl(location, data) {
-  const base = `${NEW_ORIGIN}${location.pathname}${location.search}`
+/** Next-address URL with the same path and query (e.g. ?rank), carrying the data. */
+export function buildMoveUrl(location, data, origin = NEW_ORIGIN) {
+  const base = `${origin}${location.pathname}${location.search}`
   if (Object.keys(data).length === 0) return base
   return base + HASH_PREFIX + toBase64Url(JSON.stringify({ v: PAYLOAD_VERSION, data }))
 }
@@ -124,31 +136,37 @@ export function mergeMovedData(storage, data) {
   return true
 }
 
+/** Takes in data moved from the previous address, if this visit carries any. */
+function takeInMovedData(win) {
+  const { location } = win
+  if (!location.hash.startsWith(HASH_PREFIX)) return
+  const data = readMovePayload(location.hash)
+  win.history.replaceState(null, '', `${location.pathname}${location.search}`)
+  try {
+    if (data) mergeMovedData(win.localStorage, data)
+  } catch {
+    // Saved data blocked or full: the app still starts.
+  }
+}
+
 /**
- * Run before the app starts. On the old address, forwards to the new one and
- * returns true (don't start the app). On the new address, takes in moved data.
+ * Run before the app starts. Takes in data moved from the previous address.
+ * On an old address, then forwards to the next one and returns true (don't
+ * start the app).
  */
 export function handleDomainMove(win = window) {
   const { location } = win
-  if (location.hostname === OLD_HOST) {
-    let data = {}
-    try {
-      data = collectMovableData(win.localStorage)
-    } catch {
-      // Saved data blocked: still send them to the new address.
-    }
-    location.replace(buildMoveUrl(location, data))
-    return true
-  }
+  takeInMovedData(win)
 
-  if (location.hash.startsWith(HASH_PREFIX)) {
-    const data = readMovePayload(location.hash)
-    win.history.replaceState(null, '', `${location.pathname}${location.search}`)
-    try {
-      if (data) mergeMovedData(win.localStorage, data)
-    } catch {
-      // Saved data blocked or full: the app still starts.
-    }
+  const nextOrigin = FORWARDS[location.hostname]
+  if (!nextOrigin) return false
+
+  let data = {}
+  try {
+    data = collectMovableData(win.localStorage)
+  } catch {
+    // Saved data blocked: still send them to the new address.
   }
-  return false
+  location.replace(buildMoveUrl(location, data, nextOrigin))
+  return true
 }

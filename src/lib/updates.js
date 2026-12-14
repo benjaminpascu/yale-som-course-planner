@@ -11,6 +11,13 @@
  */
 export const UPDATES = [
   {
+    version: '1.3.3',
+    date: '2026-12-14',
+    changes: [
+      'SOMtimes has a new address: somtimes.mba. Old links still work and send you there with your saved plans, so you don\'t need to do anything.',
+    ],
+  },
+  {
     version: '1.3.2',
     date: '2026-11-19',
     changes: [
@@ -85,7 +92,7 @@ export const UPDATES = [
 
 export const APP_VERSION = UPDATES[0].version
 
-/** Address of the Updates page (somtimes.vercel.app/updates). */
+/** Address of the Updates page (somtimes.mba/updates). */
 export const UPDATES_PATH = '/updates'
 
 export function isUpdatesPath(pathname) {
