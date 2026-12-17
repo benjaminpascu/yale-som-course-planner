@@ -13,6 +13,10 @@
  * plans from before the first move, and going through the middle address
  * means those were either merged there already or get merged with the newer
  * ones before moving on, so the newest address always receives the latest data.
+ *
+ * Students who go straight to the newest address would see none of their old
+ * plans, so on a browser's first visit there it hops once to the oldest
+ * address, which sends it down the chain and back with whatever it had saved.
  */
 import { COMPARE_STORAGE_KEY } from './compareStorage.js'
 import { HINTS_STORAGE_KEY } from './onboardingHints.js'
@@ -30,7 +34,11 @@ export const FORWARDS = {
 
 const HASH_PREFIX = '#move='
 const PAYLOAD_VERSION = 1
+/** Start of the chain: a first visit to the newest address fetches old data from here. */
+export const OLDEST_ORIGIN = 'https://yale-som-course-planner.vercel.app'
+
 const MOVED_IN_KEY = 'yale-som-course-planner-moved-in'
+const FETCHED_OLD_KEY = 'yale-som-course-planner-fetched-old'
 const MOVABLE_KEYS = [
   PLAN_STORAGE_KEY,
   REQUIREMENT_SETTINGS_KEY,
@@ -150,16 +158,37 @@ function takeInMovedData(win) {
 }
 
 /**
+ * On the newest address, a browser that never moved in hops once to the
+ * oldest address to fetch its old saved data. Returns true if it left.
+ */
+function fetchOldData(win) {
+  const { location } = win
+  if (`https://${location.hostname}` !== NEW_ORIGIN) return false
+  try {
+    const storage = win.localStorage
+    if (storage.getItem(MOVED_IN_KEY) || storage.getItem(FETCHED_OLD_KEY)) return false
+    storage.setItem(FETCHED_OLD_KEY, '1')
+    // Only leave if the mark stuck, so the round trip can never loop.
+    if (!storage.getItem(FETCHED_OLD_KEY)) return false
+  } catch {
+    return false
+  }
+  location.replace(`${OLDEST_ORIGIN}${location.pathname}${location.search}`)
+  return true
+}
+
+/**
  * Run before the app starts. Takes in data moved from the previous address.
  * On an old address, then forwards to the next one and returns true (don't
- * start the app).
+ * start the app). On the newest address, the first visit fetches old data
+ * (also returns true).
  */
 export function handleDomainMove(win = window) {
   const { location } = win
   takeInMovedData(win)
 
   const nextOrigin = FORWARDS[location.hostname]
-  if (!nextOrigin) return false
+  if (!nextOrigin) return fetchOldData(win)
 
   let data = {}
   try {

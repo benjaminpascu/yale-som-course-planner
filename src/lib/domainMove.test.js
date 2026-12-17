@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   FORWARDS,
   NEW_ORIGIN,
+  OLDEST_ORIGIN,
   buildMoveUrl,
   collectMovableData,
   handleDomainMove,
@@ -195,8 +196,53 @@ describe('handleDomainMove', () => {
     expect(win.localStorage.getItem(PLANS)).toBe(data[PLANS])
   })
 
-  it('does nothing on a normal visit', () => {
+  it('on a first visit straight to somtimes.mba, fetches old plans from the oldest address once', () => {
+    const win = fakeWindow({ hostname: 'somtimes.mba', search: '?rank' })
+    expect(handleDomainMove(win)).toBe(true)
+    expect(win.location.replace).toHaveBeenCalledWith(`${OLDEST_ORIGIN}/?rank`)
+
+    // Back from the round trip with nothing saved there: start normally, no loop.
+    const back = fakeWindow({ hostname: 'somtimes.mba', search: '?rank', storage: win.localStorage })
+    expect(handleDomainMove(back)).toBe(false)
+    expect(back.location.replace).not.toHaveBeenCalled()
+  })
+
+  it('back from the round trip with old plans, takes them in and starts', () => {
+    const data = { [PLANS]: planStore('a', [plan('a', 'Plan A')]) }
+    const storage = fakeStorage({ 'yale-som-course-planner-fetched-old': '1' })
+    const win = fakeWindow({ hostname: 'somtimes.mba', hash: moveHash(data), storage })
+    expect(handleDomainMove(win)).toBe(false)
+    expect(win.location.replace).not.toHaveBeenCalled()
+    expect(storage.getItem(PLANS)).toBe(data[PLANS])
+  })
+
+  it('arriving through an old link with plans does not fetch again', () => {
+    const data = { [PLANS]: planStore('a', [plan('a', 'Plan A')]) }
+    const win = fakeWindow({ hostname: 'somtimes.mba', hash: moveHash(data) })
+    expect(handleDomainMove(win)).toBe(false)
+    expect(win.location.replace).not.toHaveBeenCalled()
+  })
+
+  it('does not fetch when saved data is blocked, so it can never loop', () => {
     const win = fakeWindow({ hostname: 'somtimes.mba' })
+    Object.defineProperty(win, 'localStorage', {
+      get() {
+        throw new Error('blocked')
+      },
+    })
+    expect(handleDomainMove(win)).toBe(false)
+    expect(win.location.replace).not.toHaveBeenCalled()
+  })
+
+  it('does nothing on other addresses, like the dev server or preview links', () => {
+    const win = fakeWindow({ hostname: 'localhost' })
+    expect(handleDomainMove(win)).toBe(false)
+    expect(win.location.replace).not.toHaveBeenCalled()
+  })
+
+  it('does nothing on a normal visit', () => {
+    const storage = fakeStorage({ 'yale-som-course-planner-moved-in': '1' })
+    const win = fakeWindow({ hostname: 'somtimes.mba', storage })
     expect(handleDomainMove(win)).toBe(false)
     expect(win.history.replaceState).not.toHaveBeenCalled()
     expect(win.location.replace).not.toHaveBeenCalled()

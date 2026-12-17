@@ -11,6 +11,13 @@
  */
 export const UPDATES = [
   {
+    version: '1.3.4',
+    date: '2026-12-17',
+    changes: [
+      'Going straight to somtimes.mba now brings over your saved plans from the old address too. If you saw an empty planner there, just open it again.',
+    ],
+  },
+  {
     version: '1.3.3',
     date: '2026-12-14',
     changes: [
